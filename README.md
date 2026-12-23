@@ -26,10 +26,6 @@ Radar also works at night and through clouds, and Europe's Sentinel-1 satellites
 
 **The trade:** if Costco's lots are getting fuller compared with everyone else's, buy Costco. If Home Depot's are getting emptier, short it.
 
-## Does it work?
-
-The sensor does. The trading part hasn't proven itself yet, and the app says so.
-
 | | |
 |---|---|
 | 📊 **Data** | 300,000+ radar readings, 9 years, 390 stores in the first 25 areas (60 planned) |
