@@ -1,0 +1,39 @@
+{
+  "name": "radartrader",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "setup": "npm install && python3 -m venv .venv && .venv/bin/pip install -q -r requirements.txt && npm run core && (test -f app.db || cp demo.db app.db) && npm run db && npm run build",
+    "core": "env -u CONDA_PREFIX VIRTUAL_ENV=$PWD/.venv .venv/bin/maturin develop --release -m bridge/Cargo.toml",
+    "start": ".venv/bin/uvicorn api.main:app",
+    "test": "cargo test --release && .venv/bin/python -m pytest -q api && tsc --noEmit",
+    "db": "prisma migrate deploy",
+    "db:new": "prisma migrate dev",
+    "db:view": "prisma studio",
+    "dev": "vite web",
+    "build": "tsc --noEmit && vite build web",
+    "types": ".venv/bin/python -c \"import json; from api.main import app; print(json.dumps(app.openapi()))\" > /tmp/parking-openapi.json && openapi-typescript /tmp/parking-openapi.json -o web/src/schema.d.ts",
+    "refresh": "cargo run --release -- refresh",
+    "nightly": "cargo run --release -- collect && cargo run --release -- refresh"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource-variable/source-serif-4": "^5.3.2",
+    "maplibre-gl": "^6.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router": "^7.18.8"
+  },
+  "devDependencies": {
+    "@types/geojson": "^7946.0.16",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "dotenv": "^18.0.10",
+    "openapi-typescript": "^7.13.0",
+    "prisma": "^7.10.1",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.5"
+  }
+}

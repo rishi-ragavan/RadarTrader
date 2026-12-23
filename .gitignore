@@ -1,0 +1,21 @@
+# raw readings and logs: large, and anyone can collect them again
+signal.db*
+fast.db*
+replay.db*
+*.log
+index.csv
+osm_stores.json
+__pycache__/
+.DS_Store
+.env*
+
+# working notes, side experiments and the first prototype
+/PIPELINE.md
+/FAST_PLAN.md
+/experiments/
+/site/
+/publish.py
+/feeds.py
+/freeport.py
+/goes.py
+/test_fast.py

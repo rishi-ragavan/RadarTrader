@@ -1,0 +1,15 @@
+[package]
+name = "parking-core"
+version = "0.1.0"
+edition = "2021"
+description = "Lets FastAPI call the Rust engine"
+
+[lib]
+name = "parking_core"
+crate-type = ["cdylib"]
+
+[dependencies]
+parking-engine = { path = "../engine" }
+serde = "1"
+serde_json = "1"
+pyo3 = { version = "0.26", features = ["abi3-py311", "extension-module"] }

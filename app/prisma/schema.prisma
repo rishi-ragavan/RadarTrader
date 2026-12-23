@@ -1,0 +1,122 @@
+// The single definition of the database. Prisma Migrate creates and upgrades it;
+// FastAPI reads the finished tables by reflection (api/db.py), so no model is written twice.
+
+datasource db {
+  provider = "sqlite"
+}
+
+/// One of the measured retail stores, with its history already summarised by month.
+model Store {
+  id       String  @id
+  chain    String
+  area     String
+  lat      Float
+  lon      Float
+  lotM2    Int
+  lot      String // outline, JSON [[lon, lat], ...]
+  roof     String // outline, JSON
+  excluded Boolean // roof changed too much: probably built or rebuilt since 2018
+  monthly  String // JSON {lot: [...], roof: [...]}, hundredths of a dB, from January 2018
+  holidays String // JSON [[date, value], ...]
+
+  @@index([chain, area])
+  @@map("store")
+}
+
+/// How full a chain looked in a retail quarter against a year earlier, relative to the other chains.
+model ChainQuarter {
+  chain   String
+  quarter Int // year * 4 + (0..3), where 0 is February to April
+  lot     Float
+  lotSe   Float
+  roof    Float?
+  roofSe  Float?
+  areas   Int
+
+  @@id([chain, quarter])
+  @@map("chain_quarter")
+}
+
+/// One rebuild of the results. Only the newest is shown; older ones record how the checks moved.
+model Snapshot {
+  id         Int      @id @default(autoincrement())
+  builtAt    DateTime
+  readings   Int
+  areas      Int
+  areasTotal Int
+  stores     Int
+  leftOut    Int
+  lastPass   String
+  gates      String // JSON
+  evidence   String // JSON
+
+  @@map("snapshot")
+}
+
+/// A parking lot someone asked us to measure.
+model Lot {
+  id          Int          @id @default(autoincrement())
+  name        String
+  lat         Float
+  lon         Float
+  lotM2       Int
+  outline     String // JSON
+  roof        String? // JSON
+  status      String       @default("queued") // queued, reading, ready, failed
+  progress    Int          @default(0)
+  total       Int          @default(0)
+  error       String?
+  createdAt   DateTime
+  refreshedAt DateTime?
+  readings    LotReading[]
+
+  @@map("lot")
+}
+
+model LotReading {
+  lotId   Int
+  sceneId String
+  takenAt DateTime
+  orbit   Int
+  lotDb   Float
+  roofDb  Float?
+  lot     Lot      @relation(fields: [lotId], references: [id], onDelete: Cascade)
+
+  @@id([lotId, sceneId])
+  @@map("lot_reading")
+}
+
+/// A pretend order. The unique key makes placing the same order twice impossible.
+model PracticeOrder {
+  id         Int       @id @default(autoincrement())
+  key        String    @unique // chain, quarter and rule
+  chain      String
+  ticker     String
+  quarter    Int
+  rule       String // follow, reverse
+  side       String // buy, short
+  amount     Float
+  overridden Boolean // placed although the safety checks said no
+  price      Float
+  placedAt   DateTime
+  closePrice Float?
+  closedAt   DateTime?
+
+  @@map("practice_order")
+}
+
+/// The radar's estimate for a month, stored before the official number exists.
+model Forecast {
+  chain  String
+  month  Int // yyyymm
+  points Float // against the five-chain average, in percentage points
+  low    Float
+  high   Float
+  market Float? // what the contract prices implied at the same moment
+  madeAt DateTime
+  digest String // SHA-256 of the numbers above
+  result Float?
+
+  @@id([chain, month])
+  @@map("forecast")
+}
