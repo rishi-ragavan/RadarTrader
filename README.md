@@ -121,14 +121,6 @@ More detail on the code and the stats is in [`app/README.md`](app/README.md).
 
 </details>
 
-## What it can't do
-
-- **Count cars.** One radar pixel is bigger than a car.
-- **Be sure about one evening.** It caught 62% of closed stores from a single pass, and wrongly flags about 5% of normal evenings.
-- **Make you rich.** No link to share prices has been shown yet. It's slow, too: this is a few trades a year, not high-frequency trading.
-
-I also tried spotting shutdowns at a Texas gas export plant from its flare, using a weather satellite. The satellite could see some of the flares, but my confirmation signal caught 0 of the 12 shutdowns I'd held back, so I dropped it.
-
 ## Credits
 
 Contains modified Copernicus Sentinel data 2018–2026, via Microsoft's Planetary Computer. Lots, places and maps © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), served by Overpass, Nominatim and OpenFreeMap. Aerial photos from USGS.
